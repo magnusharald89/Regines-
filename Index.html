@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REGINE'S 🍸 – Aasmund drikkes ut</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #F0B429; --gold2: #FFD166; --gold-dim: rgba(240,180,41,0.13);
+  --green: #06D6A0; --dark: #080C10; --dark2: #0F1419;
+  --card: #141B22; --card2: #1A2330; --card3: #1F2B38;
+  --border: rgba(255,255,255,0.07); --border2: rgba(255,255,255,0.13);
+  --text: #E8EDF2; --muted: #6B7A8D;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html { scroll-behavior:smooth; }
+body { font-family:'Barlow',sans-serif; background:var(--dark); color:var(--text); overflow-x:hidden; min-height:100vh; }
+body::after { content:''; position:fixed; inset:0; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E"); pointer-events:none; z-index:9999; opacity:0.5; }
+
+.bottom-nav { position:fixed; bottom:0; left:0; right:0; z-index:100; background:rgba(8,12,16,0.97); backdrop-filter:blur(20px); border-top:1px solid var(–border2); display:flex; height:62px; }
+.tab-btn { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border:none; background:none; color:var(–muted); cursor:pointer; font-family:‘Barlow Condensed’,sans-serif; font-size:0.62rem; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; transition:color 0.18s; }
+.tab-btn .ti { font-size:1.3rem; line-height:1; transition:transform 0.18s; }
+.tab-btn.active { color:var(–gold); }
+.tab-btn.active .ti { transform:translateY(-2px); }
+
+.page { display:none; padding-bottom:80px; }
+.page.active { display:block; }
+
+.site-header { background:linear-gradient(180deg,rgba(240,180,41,0.06) 0%,transparent 100%); padding:18px 16px 0; border-bottom:1px solid var(–border); }
+.site-header-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.logo { font-family:‘Bebas Neue’,sans-serif; font-size:2rem; letter-spacing:4px; color:var(–gold); line-height:1; }
+.logo span { color:var(–text); }
+.live-pill { display:flex; align-items:center; gap:6px; font-family:‘Barlow Condensed’,sans-serif; font-size:0.65rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(–green); background:rgba(6,214,160,0.1); border:1px solid rgba(6,214,160,0.25); padding:5px 10px; border-radius:20px; }
+.live-dot { width:6px; height:6px; border-radius:50%; background:var(–green); animation:pulse 1.4s infinite; }
+@keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(6,214,160,0.5);}70%{box-shadow:0 0 0 7px rgba(6,214,160,0);} }
+.ticker-wrap { overflow:hidden; background:var(–gold); padding:6px 0; white-space:nowrap; }
+.ticker-inner { display:inline-block; animation:scroll 30s linear infinite; font-family:‘Barlow Condensed’,sans-serif; font-weight:700; font-size:0.78rem; letter-spacing:2px; text-transform:uppercase; color:#000; }
+@keyframes scroll { 0%{transform:translateX(0);}100%{transform:translateX(-50%);} }
+
+.stats-strip { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:12px 16px; border-bottom:1px solid var(–border); }
+.stat-box { background:var(–card); border:1px solid var(–border); border-radius:10px; padding:10px; text-align:center; }
+.stat-val { font-family:‘Bebas Neue’,sans-serif; font-size:1.6rem; color:var(–gold); line-height:1; }
+.stat-lbl { font-family:‘Barlow Condensed’,sans-serif; font-size:0.6rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(–muted); margin-top:2px; }
+
+.sec-hd { padding:16px 16px 10px; display:flex; align-items:flex-end; gap:8px; }
+.sec-hd-lbl { font-family:‘Barlow Condensed’,sans-serif; font-size:0.6rem; font-weight:700; letter-spacing:3px; text-transform:uppercase; color:var(–gold); }
+.sec-hd-title { font-family:‘Bebas Neue’,sans-serif; font-size:1.6rem; letter-spacing:2px; line-height:1; }
+.sec-hd-count { font-family:‘Barlow Condensed’,sans-serif; font-size:0.75rem; color:var(–muted); margin-left:auto; }
+
+/* MARKET CARDS */
+.market-list { display:flex; flex-direction:column; }
+.market-card { border-bottom:1px solid var(–border); padding:14px 16px; cursor:pointer; transition:background 0.15s; position:relative; overflow:hidden; }
+.market-card::before { content:’’; position:absolute; left:0; top:0; bottom:0; width:3px; background:transparent; transition:background 0.2s; }
+.market-card.has-bet::before { background:var(–gold); }
+.market-card:active { background:var(–card2); }
+.mkt-cat { font-family:‘Barlow Condensed’,sans-serif; font-size:0.6rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(–muted); margin-bottom:4px; }
+.mkt-q { font-family:‘Barlow Condensed’,sans-serif; font-weight:700; font-size:1.05rem; line-height:1.25; margin-bottom:10px; }
+.mkt-runners { display:flex; gap:6px; }
+.runner { flex:1; background:var(–card2); border:1px solid var(–border2); border-radius:8px; padding:8px 6px; text-align:center; min-width:0; }
+.runner.won { background:rgba(240,180,41,0.1); border-color:rgba(240,180,41,0.4); }
+.r-name { font-family:‘Barlow Condensed’,sans-serif; font-weight:700; font-size:0.8rem; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.r-odds { font-family:‘Bebas Neue’,sans-serif; font-size:1.4rem; color:var(–gold); display:block; line-height:1.1; }
+.r-pct { font-size:0.6rem; color:var(–muted); display:block; }
+.mkt-foot { display:flex; align-items:center; gap:8px; margin-top:8px; }
+.mkt-vol { font-family:‘Barlow Condensed’,sans-serif; font-size:0.65rem; color:var(–muted); }
+.mbadge { font-family:‘Barlow Condensed’,sans-serif; font-size:0.62rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:2px 8px; border-radius:20px; margin-left:auto; }
+.mbadge-open { background:rgba(6,214,160,0.1); border:1px solid rgba(6,214,160,0.25); color:var(–green); }
+.mbadge-placed { background:rgba(240,180,41,0.15); border:1px solid rgba(240,180,41,0.35); color:var(–gold); }
+
+/* LEADERBOARD */
+.lead-list { display:flex; flex-direction:column; }
+.lead-item { display:flex; align-items:center; gap:12px; border-bottom:1px solid var(–border); padding:12px 16px; cursor:pointer; transition:background 0.15s; position:relative; }
+.lead-item:active { background:var(–card2); }
+.lead-item::before { content:’’; position:absolute; left:0; top:0; bottom:0; width:3px; }
+.lead-item.r1::before { background:var(–gold); }
+.lead-item.r2::before { background:#A0A0A0; }
+.lead-item.r3::before { background:#8B5E3C; }
+.l-rank { font-family:‘Bebas Neue’,sans-serif; font-size:1.4rem; color:var(–muted); min-width:22px; text-align:center; line-height:1; }
+.r1 .l-rank{color:var(–gold);} .r2 .l-rank{color:#C0C0C0;} .r3 .l-rank{color:#CD7F32;}
+.l-av { width:44px; height:44px; border-radius:50%; flex-shrink:0; border:2px solid var(–border2); display:flex; align-items:center; justify-content:center; font-family:‘Bebas Neue’,sans-serif; font-size:1rem; }
+.l-info { flex:1; min-width:0; }
+.l-name { font-family:‘Barlow Condensed’,sans-serif; font-weight:700; font-size:1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.l-sub { font-size:0.72rem; color:var(–muted); margin-top:1px; }
+.l-bar { height:3px; background:var(–border2); border-radius:2px; margin-top:5px; overflow:hidden; }
+.l-bar-f { height:100%; border-radius:2px; }
+.l-pts { text-align:right; flex-shrink:0; }
+.l-pts-v { font-family:‘Bebas Neue’,sans-serif; font-size:1.5rem; color:var(–gold); line-height:1; }
+.l-pts-l { font-size:0.6rem; color:var(–muted); text-transform:uppercase; letter-spacing:1px; }
+
+/* DRINKS */
+.drink-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:0 16px 16px; }
+.drink-card { background:var(–card); border:1px solid var(–border); border-radius:12px; padding:14px 12px; text-align:center; cursor:pointer; transition:all 0.18s; }
+.drink-card:active { transform:scale(0.97); }
+.d-icon { font-size:2.2rem; display:block; margin-bottom:6px; }
+.d-name { font-family:‘Barlow Condensed’,sans-serif; font-weight:700; font-size:1rem; }
+.d-price { font-family:‘Bebas Neue’,sans-serif; font-size:1.4rem; color:var(–gold); line-height:1.2; }
+.d-desc { font-size:0.68rem; color:var(–muted); line-height:1.35; margin:3px 0 9px; }
+.d-btn { width:100%; font-family:‘Barlow Condensed’,sans-serif; font-weight:700; font-size:0.78rem; letter-spacing:1.2px; text-transform:uppercase; background:var(–gold); color:#000; border:none; border-radius:7px; padding:8px; cursor:pointer; }
+.d-btn:active { background:#fff; }
+
+/* MODALS */
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:200; display:flex; align-items:flex-end; opacity:0; pointer-events:none; transition:opacity 0.22s; backdrop-filter:blur(8px); }
+.modal-overlay.open { opacity:1; pointer-events:all; }
+.modal-sheet { background:var(–dark2); border:1px solid var(–border2); border-radius:20px 20px 0 0; padding:0 0 32px; width:100%; max-height:90vh; overflow-y:auto; transform:translateY(100%); transition:transform 0.3s cubic-bezier(0.32,1.1,0.64,1); }
+.modal-overlay.open .modal-sheet { transform:translateY(0); }
+.modal-handle { width:36px; height:4px; background:var(–border2); border-radius:2px; margin:14px auto 16px; }
+.mbody { padding:0 18px; }
+
+.bm-hd { padding:0 18px 16px; border-bottom:1px solid var(–border); margin-bottom:16px; }
+.bm-cat { font-family:‘Barlow Condensed’,sans-serif; font-size:0.62rem; font-weight:700; letter-spacing:3px; text-transform:uppercase; color:var(–gold); margin-bottom:4px; }
+.bm-q { font-family:‘Bebas Neue’,sans-serif; font-size:1.7rem; letter-spacing:1px; line-height:1.1; }
+
+.mrunner { display:flex; align-items:center; gap:12px; background:var(–card2); border:1.5px solid var(–border2); border-radius:10px; padding:12px 14px; cursor:pointer; transition:all 0.15s; margin-bottom:7px; }
+.mrunner.sel { background:rgba(240,180,41,0.09); border-color:var(–gold); }
+.mr-info { flex:1; min-width:0; }
+.mr-name { font-family:‘Barlow Condensed’,sans-serif; font-weight:700; font-size:1rem; }
+.mr-bar-w { height:3px; background:var(–border); border-radius:2px; margin-top:4px; overflow:hidden; }
+.mr-bar { height:100%; border-radius:2px; background:#2a3540; transition:background 0.2s; }
+.mrunner.sel .mr-bar { background:var(–gold); }
+.mr-pct { font-size:0.62rem; color:var(–muted); margin-top:2px; }
+.mr-odds { font-family:‘Bebas Neue’,sans-serif; font-size:2rem; color:#555; line-height:1; transition:color 0.15s; }
+.mrunner.sel .mr-odds { color:var(–gold); }
+.mr-chk { width:20px; height:20px; border-radius:50%; border:2px solid var(–border2); display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:0.65rem; transition:all 0.15s; }
+.mrunner.sel .mr-chk { background:var(–gold); border-color:var(–gold); color:#000; }
+
+.amt-row { display:flex; gap:7px; margin-bottom:18px; }
+.amt-btn { flex:1; font-family:‘Bebas Neue’,sans-serif; font-size:1.15rem; padding:10px 0; border-radius:8px; border:1.5px solid var(–border2); background:var(–card2); color:var(–muted); cursor:pointer; transition:all 0.15s; }
+.amt-btn.sel { border-color:var(–gold); background:rgba(240,180,41,0.1); color:var(–gold); }
+.amt-inp { flex:1.2; background:var(–card2); border:1.5px solid var(–border2); border-radius:8px; padding:10px 6px; color:var(–text); font-family:‘Bebas Neue’,sans-serif; font-size:1.1rem; text-align:center; }
+.amt-inp:focus { outline:none; border-color:var(–gold); }
+
+.cta { width:100%; font-family:‘Barlow Condensed’,sans-serif; font-weight:700; font-size:1rem; letter-spacing:1.5px; text-transform:uppercase; border:none; border-radius:11px; padding:15px; cursor:pointer; transition:all 0.18s; }
+.cta.on { background:var(–gold); color:#000; }
+.cta.off { background:#1a2330; color:#3a4a5a; cursor:default; }
+.cta-cls { width:100%; margin-top:10px; font-family:‘Barlow Condensed’,sans-serif; font-weight:700; font-size:0.9rem; letter-spacing:2px; text-transform:uppercase; background:transparent; border:1.5px solid var(–border2); color:var(–muted); border-radius:11px; padding:13px; cursor:pointer; transition:all 0.18s; }
+.cta-cls:active { border-color:var(–gold); color:var(–gold); }
+
+.ppgrid { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:18px; }
+.ppill { display:flex; align-items:center; gap:7px; padding:7px 12px; border-radius:9px; border:1.5px solid var(–border2); background:var(–card2); cursor:pointer; transition:all 0.15s; flex:1; min-width:130px; }
+.ppill.sel { border-color:var(–gold); background:rgba(240,180,41,0.09); }
+.pp-av { width:28px; height:28px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-family:‘Bebas Neue’,sans-serif; font-size:0.68rem; }
+.pp-name { font-family:‘Barlow Condensed’,sans-serif; font-weight:700; font-size:0.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ppill.sel .pp-name { color:var(–gold); }
+.pp-chk { margin-left:auto; font-size:0.8rem; color:var(–gold); flex-shrink:0; }
+
+.prof-hd { display:flex; gap:14px; align-items:center; margin-bottom:16px; padding:0 18px; }
+.prof-av { width:68px; height:68px; border-radius:50%; border:2.5px solid var(–gold); flex-shrink:0; display:flex; align-items:center; justify-content:center; font-family:‘Bebas Neue’,sans-serif; font-size:1.6rem; }
+.prof-name { font-family:‘Bebas Neue’,sans-serif; font-size:1.85rem; letter-spacing:2px; line-height:1; }
+.prof-nick { font-family:‘Barlow Condensed’,sans-serif; color:var(–gold); font-size:0.87rem; font-weight:600; margin-top:3px; }
+.prof-job { font-size:0.74rem; color:var(–muted); margin-top:3px; }
+.prof-stats { display:grid; grid-template-columns:1fr 1fr 1fr; gap:7px; margin:0 18px 16px; }
+.ps { background:var(–card2); border:1px solid var(–border); border-radius:9px; padding:10px 6px; text-align:center; }
+.ps-v { font-family:‘Bebas Neue’,sans-serif; font-size:1.5rem; color:var(–gold); line-height:1; }
+.ps-l { font-size:0.6rem; color:var(–muted); text-transform:uppercase; letter-spacing:1px; margin-top:1px; }
+.prof-bio { background:var(–card); border-left:3px solid var(–gold); border-radius:0 8px 8px 0; padding:12px 14px; font-size:0.86rem; line-height:1.65; color:#c0c8d0; font-style:italic; margin:0 18px 14px; }
+.prof-fl { font-family:‘Barlow Condensed’,sans-serif; font-size:0.62rem; font-weight:700; letter-spacing:2.5px; text-transform:uppercase; color:var(–muted); margin:0 18px 8px; }
+.prof-fact { display:flex; gap:9px; font-size:0.84rem; color:#8a9ab0; margin:0 18px 7px; line-height:1.45; }
+
+.log-item { display:flex; align-items:center; gap:8px; font-size:0.8rem; padding:7px 0; border-bottom:1px solid var(–border); color:#8a9ab0; }
+.log-kr { margin-left:auto; font-family:‘Bebas Neue’,sans-serif; color:var(–gold); font-size:1rem; flex-shrink:0; }
+
+.toast { position:fixed; bottom:74px; left:50%; transform:translateX(-50%) translateY(20px); opacity:0; background:var(–dark2); color:var(–text); border:1px solid var(–border2); font-family:‘Barlow Condensed’,sans-serif; font-weight:700; font-size:0.9rem; letter-spacing:0.5px; padding:11px 20px; border-radius:40px; z-index:300; white-space:nowrap; box-shadow:0 8px 30px rgba(0,0,0,0.6); transition:all 0.28s cubic-bezier(0.34,1.2,0.64,1); pointer-events:none; }
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+/* VOTE CANDIDATE ROWS */
+.vcand {
+display:flex; align-items:center; gap:12px;
+background:var(–card2); border:1.5px solid var(–border2);
+border-radius:10px; padding:11px 14px; cursor:pointer;
+transition:all 0.15s; margin-bottom:7px;
+}
+.vcand.sel { background:rgba(240,180,41,0.09); border-color:var(–gold); }
+.vcand.disabled { opacity:0.35; pointer-events:none; }
+.vcand.already-voted { border-color:var(–green); background:rgba(6,214,160,0.07); }
+.vc-av { width:36px; height:36px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-family:‘Bebas Neue’,sans-serif; font-size:0.8rem; }
+.vc-info { flex:1; min-width:0; }
+.vc-name { font-family:‘Barlow Condensed’,sans-serif; font-weight:700; font-size:1rem; }
+.vc-sub { font-size:0.68rem; color:var(–muted); margin-top:1px; }
+.vc-votes { text-align:right; flex-shrink:0; }
+.vc-vnum { font-family:‘Bebas Neue’,sans-serif; font-size:1.5rem; color:var(–gold); line-height:1; }
+.vc-vlbl { font-size:0.58rem; color:var(–muted); text-transform:uppercase; letter-spacing:1px; }
+.vc-chk { width:22px; height:22px; border-radius:50%; border:2px solid var(–border2); display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:0.7rem; transition:all 0.15s; }
+.vcand.sel .vc-chk { background:var(–gold); border-color:var(–gold); color:#000; }
+.vcand.already-voted .vc-chk { background:var(–green); border-color:var(–green); color:#000; }
+
+/* VOTE BAR on leaderboard */
+.vote-bar-wrap { position:relative; height:4px; background:var(–border2); border-radius:2px; margin-top:5px; overflow:hidden; }
+.vote-bar-fill { height:100%; border-radius:2px; transition:width 0.6s ease; }
+
+/* CHALLENGES */
+.challenge-card{border-bottom:1px solid var(–border);padding:14px 16px;cursor:pointer;transition:background 0.15s;display:flex;gap:12px;align-items:center;}
+.challenge-card:active{background:var(–card2);}
+.challenge-card.done{opacity:0.55;}
+.ch-icon{font-size:1.8rem;flex-shrink:0;width:44px;text-align:center;}
+.ch-info{flex:1;min-width:0;}
+.ch-title{font-family:“Barlow Condensed”,sans-serif;font-weight:700;font-size:1rem;line-height:1.2;}
+.ch-desc{font-size:0.75rem;color:var(–muted);margin-top:3px;line-height:1.4;}
+.ch-badge{display:inline-flex;align-items:center;gap:4px;font-family:“Barlow Condensed”,sans-serif;font-size:0.62rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 8px;border-radius:20px;margin-top:4px;}
+.ch-open{background:rgba(240,180,41,0.1);border:1px solid rgba(240,180,41,0.25);color:var(–gold);}
+.ch-done{background:rgba(6,214,160,0.1);border:1px solid rgba(6,214,160,0.25);color:var(–green);}
+/* PROOF WALL */
+.proof-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px 16px;}
+.proof-card{background:var(–card);border:1px solid var(–border);border-radius:12px;overflow:hidden;cursor:pointer;transition:all 0.18s;}
+.proof-card:active{transform:scale(0.97);}
+.proof-img{width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:3.5rem;background:var(–card2);}
+.proof-body{padding:10px;}
+.proof-name{font-family:“Barlow Condensed”,sans-serif;font-weight:700;font-size:0.88rem;}
+.proof-cap{font-size:0.7rem;color:var(–muted);margin-top:2px;line-height:1.3;}
+.proof-time{font-size:0.6rem;color:var(–muted);margin-top:4px;}
+.proof-add{background:var(–card);border:2px dashed var(–border2);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:all 0.18s;aspect-ratio:1;}
+.proof-add:active{border-color:var(–gold);}
+/* FEED */
+.feed-item{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(–border);animation:fadeInDown 0.35s ease;}
+@keyframes fadeInDown{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:translateY(0);}}
+.feed-icon{font-size:1.1rem;flex-shrink:0;margin-top:2px;}
+.feed-body{flex:1;min-width:0;}
+.feed-txt{font-size:0.85rem;line-height:1.45;color:var(–text);}
+.feed-time{font-size:0.63rem;color:var(–muted);margin-top:3px;}
+</style>
+
+</head>
+<body>
+
+<div class="site-header">
+  <div class="site-header-top">
+    <div>
+      <div class="logo">REGINE'S</div>
+      <div class="logo-sub">Aasmund drikkes ut · 2025</div>
+    </div>
+    <div class="live-pill"><span class="live-dot"></span>Live</div>
+  </div>
+  <div class="ticker-wrap">
+    <span class="ticker-inner">🍺 AASMUND PÅ SIN 3. NEGRONI &nbsp;•&nbsp; 💸 PEDER: 500KR PÅ AT AASMUND GRÅTER &nbsp;•&nbsp; 🎰 27 BETS PLASSERT SISTE TIME &nbsp;•&nbsp; 🦷 AUGUST BEKYMRET FOR AASMUNDS TENNER &nbsp;•&nbsp; 🏗️ INGEN BYGGESØKNAD FOR DET SOM SKJER HER &nbsp;•&nbsp; 🍕 KEBAB-ALARM OM 2 TIMER &nbsp;•&nbsp; 💃 STRIPPEKLUBB-MARKEDET ER ÅPENT &nbsp;•&nbsp; 🍺 AASMUND PÅ SIN 3. NEGRONI &nbsp;•&nbsp; 💸 PEDER: 500KR PÅ AT AASMUND GRÅTER &nbsp;•&nbsp; 🎰 27 BETS PLASSERT SISTE TIME &nbsp;•&nbsp; 🦷 AUGUST BEKYMRET FOR AASMUNDS TENNER &nbsp;•&nbsp; 🏗️ INGEN BYGGESØKNAD FOR DET SOM SKJER HER &nbsp;•&nbsp; 🍕 KEBAB-ALARM OM 2 TIMER &nbsp;•&nbsp; 💃 STRIPPEKLUBB-MARKEDET ER ÅPENT &nbsp;•&nbsp;</span>
+  </div>
+</div>
+
+<!-- PAGE: MARKEDER -->
+
+<div class="page active" id="page-market">
+  <div class="stats-strip">
+    <div class="stat-box"><div class="stat-val" id="sB">0</div><div class="stat-lbl">Bets</div></div>
+    <div class="stat-box"><div class="stat-val" id="sK">0</div><div class="stat-lbl">Kr i pott</div></div>
+    <div class="stat-box"><div class="stat-val">6</div><div class="stat-lbl">Markeder</div></div>
+  </div>
+  <div class="sec-hd">
+    <div>
+      <div class="sec-hd-lbl">💸 Live markeder</div>
+      <div class="sec-hd-title">VEDDEMÅL</div>
+    </div>
+    <div class="sec-hd-count" id="mktCnt"></div>
+  </div>
+  <div class="market-list" id="marketList"></div>
+</div>
+
+<!-- PAGE: RANGERING -->
+
+<div class="page" id="page-rank">
+  <div class="stats-strip">
+    <div class="stat-box"><div class="stat-val" id="sVotes">0</div><div class="stat-lbl">Stemmer avgitt</div></div>
+    <div class="stat-box"><div class="stat-val" id="sVoters">0/14</div><div class="stat-lbl">Har stemt</div></div>
+    <div class="stat-box"><div class="stat-val" id="sLeader">—</div><div class="stat-lbl">Leder</div></div>
+  </div>
+
+  <!-- STEM-KNAPP -->
+
+  <div style="padding:12px 16px;">
+    <button onclick="openVoteModal()" style="width:100%;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1rem;letter-spacing:1.5px;text-transform:uppercase;background:var(--gold);color:#000;border:none;border-radius:11px;padding:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;" id="voteMainBtn">
+      🗳️ Avgi din stemme
+    </button>
+  </div>
+
+  <div style="padding:0 16px 10px;">
+    <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.62rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:2px;">🏆 Live rangering</div>
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:2px;line-height:1;">LEDERTRØYA</div>
+  </div>
+  <div class="lead-list" id="leadList"></div>
+</div>
+
+<!-- PAGE: BESTILL -->
+
+<div class="page" id="page-drinks">
+  <div class="stats-strip">
+    <div class="stat-box"><div class="stat-val" id="sSent">0</div><div class="stat-lbl">Sendte runder</div></div>
+    <div class="stat-box"><div class="stat-val" id="sDkr">0</div><div class="stat-lbl">Kr brukt</div></div>
+    <div class="stat-box"><div class="stat-val">8</div><div class="stat-lbl">Alternativer</div></div>
+  </div>
+  <div class="sec-hd">
+    <div>
+      <div class="sec-hd-lbl">🍹 Send en runde</div>
+      <div class="sec-hd-title">BESTILL DRIKKE</div>
+    </div>
+  </div>
+  <div class="drink-grid" id="drinkGrid"></div>
+  <div id="drinkLog"></div>
+</div>
+
+<!-- PAGE: UTFORDRINGER -->
+
+<div class="page" id="page-challenges">
+  <div class="stats-strip">
+    <div class="stat-box"><div class="stat-val" id="sDone">0</div><div class="stat-lbl">Fullført</div></div>
+    <div class="stat-box"><div class="stat-val" id="sChPts">0</div><div class="stat-lbl">Poeng</div></div>
+    <div class="stat-box"><div class="stat-val" id="sChLeft">10</div><div class="stat-lbl">Igjen</div></div>
+  </div>
+  <div class="sec-hd"><div><div class="sec-hd-lbl">🎯 Kveldens oppdrag</div><div class="sec-hd-title">UTFORDRINGER</div></div></div>
+  <div id="challengeList"></div>
+</div>
+
+<!-- PAGE: BEVISVEGG -->
+
+<div class="page" id="page-proof">
+  <div class="stats-strip">
+    <div class="stat-box"><div class="stat-val" id="sProofs">0</div><div class="stat-lbl">Bevis</div></div>
+    <div class="stat-box"><div class="stat-val" id="sProofLast">—</div><div class="stat-lbl">Siste fra</div></div>
+    <div class="stat-box"><div class="stat-val">🔥</div><div class="stat-lbl">Status</div></div>
+  </div>
+  <div class="sec-hd"><div><div class="sec-hd-lbl">📸 Kveldens highlights</div><div class="sec-hd-title">BEVISVEGG</div></div></div>
+  <div class="proof-grid" id="proofGrid"></div>
+</div>
+
+<!-- PAGE: SPIN & FEED -->
+
+<div class="page" id="page-spin">
+  <div class="stats-strip">
+    <div class="stat-box"><div class="stat-val" id="sSpins">0</div><div class="stat-lbl">Spins</div></div>
+    <div class="stat-box"><div class="stat-val" id="sEvents">0</div><div class="stat-lbl">Hendelser</div></div>
+    <div class="stat-box"><div class="stat-val">🎲</div><div class="stat-lbl">Live</div></div>
+  </div>
+
+  <div class="sec-hd"><div><div class="sec-hd-lbl">🎡 Hjulet av skjebnen</div><div class="sec-hd-title">SPIN THE WHEEL</div></div></div>
+
+  <!-- WHEEL MODE TOGGLE -->
+
+  <div style="display:flex;gap:8px;padding:0 16px 14px;">
+    <button onclick="setWheelMode('person')" id="modePersonBtn"
+      style="flex:1;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.8rem;letter-spacing:1px;text-transform:uppercase;padding:9px;border-radius:9px;border:1.5px solid var(--gold);background:var(--gold-dim);color:var(--gold);cursor:pointer;transition:all 0.15s;">
+      👤 Person
+    </button>
+    <button onclick="setWheelMode('task')" id="modeTaskBtn"
+      style="flex:1;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.8rem;letter-spacing:1px;text-transform:uppercase;padding:9px;border-radius:9px;border:1.5px solid var(--border2);background:var(--card2);color:var(--muted);cursor:pointer;transition:all 0.15s;">
+      🎯 Oppgave
+    </button>
+    <button onclick="setWheelMode('both')" id="modeBothBtn"
+      style="flex:1;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.8rem;letter-spacing:1px;text-transform:uppercase;padding:9px;border-radius:9px;border:1.5px solid var(--border2);background:var(--card2);color:var(--muted);cursor:pointer;transition:all 0.15s;">
+      🎰 Begge
+    </button>
+  </div>
+
+  <!-- CANVAS -->
+
+  <div style="position:relative;display:flex;justify-content:center;align-items:center;padding:4px 0 8px;">
+    <div style="position:absolute;top:0px;left:50%;transform:translateX(-50%);font-size:2.2rem;line-height:1;z-index:2;filter:drop-shadow(0 3px 6px rgba(0,0,0,0.7));">▼</div>
+    <canvas id="wheelCanvas" width="300" height="300" style="border-radius:50%;box-shadow:0 0 50px rgba(240,180,41,0.2);display:block;"></canvas>
+  </div>
+
+  <!-- RESULT -->
+
+  <div id="spinResult" style="text-align:center;padding:16px 20px;min-height:80px;"></div>
+
+  <!-- TASK CATEGORY FILTER -->
+
+  <div style="padding:0 16px 10px;">
+    <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Filtrer oppgavekategorier:</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;" id="catFilters"></div>
+  </div>
+
+  <!-- SPIN BUTTON -->
+
+  <div style="padding:10px 16px 16px;">
+    <button onclick="spinWheel()" id="spinBtn"
+      style="width:100%;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.1rem;letter-spacing:2px;text-transform:uppercase;background:var(--gold);color:#000;border:none;border-radius:11px;padding:15px;cursor:pointer;transition:all 0.18s;">
+      🎡 SNURR HJULET
+    </button>
+  </div>
+
+  <div style="height:1px;background:var(--border);margin:0 16px 16px;"></div>
+  <div class="sec-hd"><div><div class="sec-hd-lbl">📡 Live feed</div><div class="sec-hd-title">HENDELSER</div></div></div>
+  <div id="feedList" style="display:flex;flex-direction:column;"></div>
+</div>
+
+<!-- VOTE MODAL -->
+
+<div class="modal-overlay" id="voteModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="mbody">
+      <div style="margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border);">
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.62rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:4px;">🗳️ Stemmegivning</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:1.7rem;letter-spacing:1px;line-height:1.1;">Hvem FORTJENER ledertrøya?</div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-top:6px;line-height:1.5;">Samlet vurdering — bidrag, fylla, moro og innsats. Du kan ikke stemme på deg selv.</div>
+      </div>
+
+```
+  <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.62rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Hvem er du?</div>
+  <div class="ppgrid" id="voteWhoAmI"></div>
+
+  <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.62rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;" id="voteForLbl">Hvem stemmer du på?</div>
+  <div id="voteForGrid"></div>
+
+  <button class="cta off" id="voteConfirm">Velg deg selv og kandidat</button>
+  <button class="cta-cls" onclick="closeVoteModal()">Avbryt</button>
+</div>
+```
+
+  </div>
+</div>
+
+<!-- BET MODAL -->
+
+<div class="modal-overlay" id="betModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="bm-hd"><div class="bm-cat" id="bmCat"></div><div class="bm-q" id="bmQ"></div></div>
+    <div class="mbody">
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.62rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:9px;">Velg vinner:</div>
+      <div id="bmRunners"></div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.62rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;margin-top:18px;">Innsats (kr):</div>
+      <div class="amt-row" id="bmAmts"></div>
+      <button class="cta off" id="bmConfirm">Velg et alternativ ovenfor</button>
+      <button class="cta-cls" onclick="closeBetModal()">Avbryt</button>
+    </div>
+  </div>
+</div>
+
+<!-- DRINK MODAL -->
+
+<div class="modal-overlay" id="drinkModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="mbody">
+      <div id="dmHd" style="text-align:center;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--border);"></div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.62rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Fra (hvem er du?):</div>
+      <div class="ppgrid" id="dmFrom"></div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.62rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Til (hvem skal ha det?):</div>
+      <div class="ppgrid" id="dmTo"></div>
+      <button class="cta off" id="dmConfirm">Velg avsender og mottaker</button>
+      <button class="cta-cls" onclick="closeDrinkModal()">Avbryt</button>
+    </div>
+  </div>
+</div>
+
+<!-- PLAYER MODAL -->
+
+<div class="modal-overlay" id="playerModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div id="pmBody"></div>
+    <div style="padding:0 18px;">
+      <button class="cta on" id="pmDrink">🍺 Send ham en øl</button>
+      <button class="cta-cls" onclick="closePlayerModal()">Lukk profil</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<nav class="bottom-nav">
+  <button class="tab-btn active" onclick="showTab('market',this)"><span class="ti">📊</span>Bets</button>
+  <button class="tab-btn" onclick="showTab('rank',this)"><span class="ti">🏆</span>Rang</button>
+  <button class="tab-btn" onclick="showTab('challenges',this)"><span class="ti">🎯</span>Oppdrag</button>
+  <button class="tab-btn" onclick="showTab('proof',this)"><span class="ti">📸</span>Bevis</button>
+  <button class="tab-btn" onclick="showTab('spin',this)"><span class="ti">🎡</span>Spin</button>
+  <button class="tab-btn" onclick="showTab('drinks',this)"><span class="ti">🍺</span>Bestill</button>
+</nav>
+
+<script>
+const COLORS=['#E63946','#457B9D','#2DC653','#B8860B','#9B59B6','#E67E22','#1ABC9C','#E91E63','#3498DB','#FF5722','#8BC34A','#795548','#607D8B','#FF9800'];
+const ini=n=>n.split(' ').map(p=>p[0]).join('').slice(0,2).toUpperCase();
+const col=id=>COLORS[id%COLORS.length];
+
+const players=[
+  {id:0,name:"Aasmund Vinje",nick:"🏗️ Kveldets Offer",job:"Arkitekt @ Lundhagem",score:94,shots:5,drinks:11,rank:1,barPct:97,bio:"Aasmund tegner fancy bygg på Lundhagem og er vant til at ting er planlagt. Det passer dårlig med kvelden. Studerte ved Kongelige Danske Kunstakademi i København — gjengen mener han er blitt litt vel 'kontinental' av det.",facts:[{i:"🏗️",t:"Lundhagem — har faktisk fått bygget noe"},{i:"🎓",t:"København — nevner det hvert 15. minutt"},{i:"🍸",t:"Bestiller negroni overalt"},{i:"📐",t:"Kommenterer fasadedetaljene på baren"}]},
+  {id:1,name:"Frikk Hoven",nick:"🏠 Eiendomskongen",job:"Senior Advisor @ Cushman & Wakefield",score:81,shots:6,drinks:13,rank:2,barPct:84,bio:"Frikk er senior rådgiver i eiendom og vet hva en kvadratmeter koster. Han vet ikke hva en øl koster — for han kjøper alltid en runde til. Har 41 vinsmaking-notater på Vinify-appen.",facts:[{i:"🏢",t:"Selger eiendom til institusjoner"},{i:"🍷",t:"41 viner ratet på Vinify. I kveld: boks-øl"},{i:"💰",t:"Første runden er alltid på ham"},{i:"📊",t:"Lagde regneark over oddsene"}]},
+  {id:2,name:"Peder Nicolai Jarlsby",nick:"⚓ Sjøkongen",job:"CEO @ Mosvolds Rederi",score:78,shots:4,drinks:10,rank:3,barPct:80,bio:"Peder er CEO i Mosvolds Rederi. Startet i Fearnley Securities i 2016 og klatret raskt. I kveld navigerer han i ukjent farvann.",facts:[{i:"⚓",t:"CEO for ekte skip"},{i:"🎓",t:"Warwick Business School"},{i:"📈",t:"Equityanalytiker → CEO"},{i:"🚢",t:"Sier 'tanker' om alt"}]},
+  {id:3,name:"Magnus Offergaard Haraldstad",nick:"🏦 DNB-fyren",job:"Senior Manager @ DNB Consulting",score:72,shots:4,drinks:9,rank:4,barPct:74,bio:"Magnus har jobbet nesten 14 år i DNB. Senior manager i consulting — mannen som sier at ting kan optimaliseres. I kveld optimaliserer han promillenivået.",facts:[{i:"🏦",t:"14 år i DNB — hans ord"},{i:"🎓",t:"Aarhus Universitet"},{i:"🤝",t:"500+ LinkedIn-koblinger"},{i:"🧠",t:"Gir råd du ikke ba om"}]},
+  {id:4,name:"August Vincent Stray",nick:"🦷 Doktoren",job:"Tannlege & Lege, Oslo Universitetssykehus",score:67,shots:3,drinks:8,rank:5,barPct:69,bio:"August er MD og DDS — faktisk både lege og tannlege. Har publisert i JAMA om elsparkesykkelskader. 16% var ruset. I kveld er han på riktig side av statistikken.",facts:[{i:"🦷",t:"Lege OG tannlege"},{i:"🛴",t:"JAMA-forfatter om elsparkesykler"},{i:"🏥",t:"Oslo Universitetssykehus"},{i:"😐",t:"'Ikke faglig forsvarlig'"}]},
+  {id:5,name:"Nikolai Grødum Grønberg",nick:"💼 McKinsey Light",job:"Konsulent / Rådgiver, Skarpsno",score:63,shots:3,drinks:7,rank:6,barPct:65,bio:"Nikolai bor på Skarpsno og har hatt roller i McKinsey-miljøet. Kjenner noen som kjenner alle.",facts:[{i:"🌐",t:"Skarpsno — sier alt"},{i:"🤝",t:"Kjenner folk i alle bransjer"},{i:"📱",t:"Svarer alltid på telefon"},{i:"💡",t:"Har et selskap, muligens to"}]},
+  {id:6,name:"Sebastian Smith",nick:"📊 PwC-fyren",job:"Konsulent @ PwC Norway",score:58,shots:3,drinks:7,rank:7,barPct:60,bio:"Sebastian jobber i PwC, BI-utdannet, og lagde en PowerPoint om kvelden — med KPIer. I kveld håndhever han ingen standarder.",facts:[{i:"📋",t:"PwC Consulting"},{i:"🎓",t:"BI-utdannet"},{i:"📊",t:"Lagde PowerPoint med KPIer"},{i:"🤓",t:"'Ikke bærekraftig drikketempo'"}]},
+  {id:7,name:"Martin Berg Storaker",nick:"🔧 Ingeniøren",job:"Ingeniør @ Rambøll",score:54,shots:2,drinks:6,rank:8,barPct:56,bio:"Martin er ingeniør i Rambøll og lager musikk på SoundCloud (6 followers). Faglig rival til Aasmund.",facts:[{i:"🔧",t:"Sørger for at bygget ikke faller"},{i:"🎵",t:"SoundCloud: 6 followers"},{i:"🏠",t:"Adamstua, Thereses gate 12"},{i:"🆚",t:"Fag-rival til Aasmund"}]},
+  {id:8,name:"Anders Bøhler",nick:"🍫 FMCG-karen",job:"Data Analyst @ Mondelez / Ice Norway",score:49,shots:2,drinks:6,rank:9,barPct:50,bio:"Anders har jobbet med Freia Melkesjokolade og data-analyse for ICE. Eneste som vet forskjellen på melkerull og melkesjokolade.",facts:[{i:"🍫",t:"Jobbet med Freia"},{i:"📦",t:"Åpnet Oda-lager"},{i:"📊",t:"Analyserer pint-størrelser på fest"},{i:"🎉",t:"Workshop-arrangør allerede fra dag 1"}]},
+  {id:9,name:"Didrik Jarlsby",nick:"💳 Betalings-bro",job:"Produktutvikling, betalingsprosesser",score:44,shots:2,drinks:5,rank:10,barPct:46,bio:"Didrik optimaliserer betalingsprosesser og er Peder Nicolais bror. Fra Kristiansand. Har YouTube-kanal (views ukjent).",facts:[{i:"💳",t:"Betalingsprosesser i bilindustrien"},{i:"🎬",t:"YouTube-kanal (hemmelig views)"},{i:"👨‍👦",t:"Bror til Peder"},{i:"📍",t:"Kristiansand-gutt"}]},
+  {id:10,name:"Vegard Lund Moseid",nick:"💻 Kode & Rolig",job:"Leveranseansvarlig @ ACOS / UiO",score:40,shots:2,drinks:5,rank:11,barPct:41,bio:"Vegard har master fra UiO og sørger for at IT til 400+ offentlige virksomheter funker. Rolig, observerer, vet alt, sier lite.",facts:[{i:"🎓",t:"Master fra UiO"},{i:"💻",t:"IT-leveranser til offentlig sektor"},{i:"📍",t:"Fra Kristiansand"},{i:"😌",t:"Observerer. Vet alt. Sier lite."}]},
+  {id:11,name:"Mathias Henning-Olsen",nick:"🎯 The Wildcard",job:"Ukjent — LinkedIn forsvant i tåka",score:37,shots:2,drinks:5,rank:12,barPct:38,bio:"Mathias er et mysterium. Vi vet han finnes, er her, og drikker. Kveldets wildcard.",facts:[{i:"🕵️",t:"Nesten ingen info på nett"},{i:"🃏",t:"Kveldets wildcard"},{i:"👀",t:"Alltid der det skjer"},{i:"🤫",t:"Sier lite, mener mye"}]},
+  {id:12,name:"Ole Bernhard Nygaard",nick:"🏔️ Folkehøgskole-vibes",job:"Nordfjord Folkehøgskule / Oslo",score:31,shots:1,drinks:4,rank:13,barPct:32,bio:"Ole Bernhard er NTNU-ingeniør koblet til Nordfjord Folkehøgskule. Rolig, hjertet langs kysten.",facts:[{i:"🏔️",t:"Folkehøgskule — har vandret fjelltopper"},{i:"⚙️",t:"NTNU-ingeniør"},{i:"🌊",t:"Hjertet langs kysten"},{i:"📖",t:"Leser bøker uten grunn"}]},
+  {id:13,name:"Herman Noraas Grue",nick:"😇 The Designated",job:"Mystiker — ingen offentlig profil",score:12,shots:0,drinks:2,rank:14,barPct:12,bio:"Herman drikker alkoholfri med stille visdom. Vet hva morgendagen bringer. Sannsynligvis sjåfør hjem.",facts:[{i:"😇",t:"Alkoholfri — frivillig eller ei"},{i:"📸",t:"Tar bilder som er verdt noe i morgen"},{i:"🛻",t:"Sjåfør hjem"},{i:"🦉",t:"Smarteste i rommet?"}]},
+];
+
+const markets=[
+  {id:0,cat:"🍺 Drikkemarkedet",q:"Hvem blir FULLEST i kveld?",vol:"2,400 kr",runners:[
+    {name:"Aasmund",pct:72,odds:"1.38"},{name:"Frikk",pct:48,odds:"2.08"},
+    {name:"Peder",pct:29,odds:"3.45"},{name:"Nikolai",pct:18,odds:"5.50"},
+    {name:"Magnus",pct:12,odds:"8.30"},{name:"Mathias",pct:9,odds:"11.0"},
+  ]},
+  {id:1,cat:"😴 Utholdenhetsmarkedet",q:"Hvem legger seg FØRST?",vol:"1,850 kr",runners:[
+    {name:"Herman",pct:65,odds:"1.53"},{name:"Vegard",pct:42,odds:"2.38"},
+    {name:"Ole Bernhard",pct:28,odds:"3.57"},{name:"Sebastian",pct:19,odds:"5.26"},
+    {name:"Martin",pct:14,odds:"7.14"},{name:"Anders",pct:10,odds:"10.0"},
+  ]},
+  {id:2,cat:"💃 Strippeklubb-markedet",q:"Hvem blir LENGST på strippeklubb?",vol:"3,100 kr",runners:[
+    {name:"Aasmund",pct:61,odds:"1.64"},{name:"Nikolai",pct:44,odds:"2.27"},
+    {name:"Frikk",pct:33,odds:"3.03"},{name:"Peder",pct:22,odds:"4.55"},
+    {name:"Magnus",pct:15,odds:"6.67"},{name:"Didrik",pct:11,odds:"9.09"},
+  ]},
+  {id:3,cat:"😭 Følelsesmarkedet",q:"Hvem GRÅTER FØRST i kveld?",vol:"980 kr",runners:[
+    {name:"Aasmund",pct:87,odds:"1.15"},{name:"Peder",pct:17,odds:"5.88"},
+    {name:"Sebastian",pct:12,odds:"8.33"},{name:"Ole Bernhard",pct:8,odds:"12.5"},
+  ]},
+  {id:4,cat:"🏗️ Kulturmarkedet",q:"Hvem holder LENGST arkitektforedrag?",vol:"640 kr",runners:[
+    {name:"Aasmund",pct:95,odds:"1.05"},{name:"Martin",pct:11,odds:"9.09"},
+    {name:"Nikolai",pct:7,odds:"14.3"},{name:"Ole Bernhard",pct:5,odds:"20.0"},
+  ]},
+  {id:5,cat:"🚕 Taxi-markedet",q:"Hvem er SIST hjem?",vol:"1,200 kr",runners:[
+    {name:"Aasmund",pct:80,odds:"1.25"},{name:"Nikolai",pct:26,odds:"3.85"},
+    {name:"Frikk",pct:20,odds:"5.00"},{name:"Anders",pct:14,odds:"7.14"},
+  ]},
+];
+
+const drinks=[
+  {id:0,e:"🍺",n:"Øl",p:75,desc:"Den klassiske. Alltid riktig."},
+  {id:1,e:"🍸",n:"Negroni",p:145,desc:"Aasmunds favoritt."},
+  {id:2,e:"🥃",n:"Whiskey",p:95,desc:"For den som vil sette fart."},
+  {id:3,e:"💀",n:"Jäger-shot",p:65,desc:"Ingen overlever to."},
+  {id:4,e:"🥂",n:"Champagne-shot",p:120,desc:"For spesielle øyeblikk."},
+  {id:5,e:"🌶️",n:"Tequila + salt",p:70,desc:"Bitter i morgen."},
+  {id:6,e:"🍹",n:"Cocktail",p:148,desc:"Bartenderens valg."},
+  {id:7,e:"🧃",n:"Alkoholfri øl",p:45,desc:"For Herman. Han fortjener det."},
+];
+
+// STATE
+const placedBets={};
+const sentDrinks=[];
+
+// TABS
+function showTab(name,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo(0,0);
+  if(name==='spin'){setTimeout(()=>{initWheel();drawWheel(currentAngle);},60);}
+}
+
+// ── VOTING SYSTEM ─────────────────────────────────
+// votes[voterId] = candidateId  (one vote per person, no self-vote)
+const votes = {};
+
+function totalVotesFor(pid) {
+  return Object.values(votes).filter(v => v === pid).length;
+}
+
+function getVoterIdFromName(name) {
+  const p = players.find(x => x.name === name);
+  return p ? p.id : null;
+}
+
+function renderLeaderboard() {
+  // Sort by votes desc, ties broken by original score
+  const sorted = [...players].sort((a, b) => {
+    const va = totalVotesFor(a.id), vb = totalVotesFor(b.id);
+    if (vb !== va) return vb - va;
+    return b.score - a.score;
+  });
+
+  const maxVotes = Math.max(1, totalVotesFor(sorted[0].id));
+  const totalCast = Object.keys(votes).length;
+
+  const ll = document.getElementById('leadList');
+  ll.innerHTML = '';
+  sorted.forEach((p, idx) => {
+    const rank = idx + 1;
+    const vcount = totalVotesFor(p.id);
+    const barPct = maxVotes > 0 ? Math.round((vcount / maxVotes) * 100) : 0;
+    const isLeader = rank === 1 && vcount > 0;
+    const d = document.createElement('div');
+    d.className = `lead-item r${Math.min(rank, 4)}`;
+    d.innerHTML = `
+      <div class="l-rank">${rank}</div>
+      <div class="l-av" style="background:${col(p.id)};color:#fff;">${ini(p.name)}</div>
+      <div class="l-info">
+        <div class="l-name">${p.name}${isLeader ? ' 👑' : ''}</div>
+        <div class="l-sub">${p.nick}</div>
+        <div class="vote-bar-wrap"><div class="vote-bar-fill" style="width:${barPct}%;background:${col(p.id)};"></div></div>
+      </div>
+      <div class="l-pts">
+        <div class="l-pts-v">${vcount}</div>
+        <div class="l-pts-l">${vcount === 1 ? 'stemme' : 'stemmer'}</div>
+      </div>`;
+    d.onclick = () => openPlayerModal(p);
+    ll.appendChild(d);
+  });
+
+  // Update stats strip
+  document.getElementById('sVotes').textContent = Object.values(votes).length;
+  document.getElementById('sVoters').textContent = totalCast + '/14';
+  const leader = sorted[0];
+  document.getElementById('sLeader').textContent = totalVotesFor(leader.id) > 0
+    ? leader.name.split(' ')[0]
+    : '—';
+
+  // Update vote button label
+  const btn = document.getElementById('voteMainBtn');
+  if (btn) {
+    btn.textContent = totalCast === 14
+      ? '✅ Alle har stemt!'
+      : `🗳️ Avgi din stemme (${totalCast}/14)`;
+  }
+}
+renderLeaderboard();
+
+// ── VOTE MODAL ────────────────────────────────────
+let voteWhoAmI = null;
+let voteForId = null;
+
+function openVoteModal() {
+  voteWhoAmI = null; voteForId = null;
+  renderVoteModal();
+  document.getElementById('voteModal').classList.add('open');
+}
+function closeVoteModal() { document.getElementById('voteModal').classList.remove('open'); }
+
+function renderVoteModal() {
+  // Who am I grid (compact pills)
+  document.getElementById('voteWhoAmI').innerHTML = players.map(p => {
+    const sel = voteWhoAmI === p.id;
+    const alreadyVoted = votes[p.id] !== undefined;
+    return `<div class="ppill${sel ? ' sel' : ''}${alreadyVoted ? ' sel' : ''}"
+      onclick="setVoter(${p.id})"
+      style="${alreadyVoted ? 'border-color:var(--green);background:rgba(6,214,160,0.07);' : ''}">
+      <div class="pp-av" style="background:${col(p.id)};color:#fff;">${ini(p.name)}</div>
+      <span class="pp-name">${p.name.split(' ')[0]}${alreadyVoted ? ' ✓' : ''}</span>
+      ${sel ? '<span class="pp-chk">•</span>' : ''}
+    </div>`;
+  }).join('');
+
+  // Candidate grid — only show if voter chosen, exclude self
+  const forGrid = document.getElementById('voteForGrid');
+  const forLbl = document.getElementById('voteForLbl');
+  if (voteWhoAmI === null) {
+    forGrid.innerHTML = '';
+    forLbl.style.opacity = '0.3';
+  } else {
+    forLbl.style.opacity = '1';
+    const candidates = players.filter(p => p.id !== voteWhoAmI);
+    const prevVote = votes[voteWhoAmI];
+    forGrid.innerHTML = candidates.map(p => {
+      const sel = voteForId === p.id;
+      const vcount = totalVotesFor(p.id);
+      return `<div class="vcand${sel ? ' sel' : ''}" onclick="setVoteFor(${p.id})">
+        <div class="vc-av" style="background:${col(p.id)};color:#fff;">${ini(p.name)}</div>
+        <div class="vc-info">
+          <div class="vc-name">${p.name}</div>
+          <div class="vc-sub">${p.nick}</div>
+        </div>
+        <div class="vc-votes">
+          <div class="vc-vnum">${vcount}</div>
+          <div class="vc-vlbl">${vcount === 1 ? 'stemme' : 'stemmer'}</div>
+        </div>
+        <div class="vc-chk">${sel ? '✓' : ''}</div>
+      </div>`;
+    }).join('');
+  }
+
+  // Confirm button
+  const btn = document.getElementById('voteConfirm');
+  if (voteWhoAmI !== null && voteForId !== null) {
+    const voter = players.find(p => p.id === voteWhoAmI);
+    const cand = players.find(p => p.id === voteForId);
+    btn.className = 'cta on';
+    const existing = votes[voteWhoAmI];
+    btn.textContent = existing !== undefined
+      ? `🔄 Endre stemme til ${cand.name.split(' ')[0]}`
+      : `🗳️ Stem på ${cand.name.split(' ')[0]}`;
+    btn.onclick = confirmVote;
+  } else if (voteWhoAmI !== null) {
+    btn.className = 'cta off';
+    btn.textContent = 'Velg hvem du stemmer på';
+    btn.onclick = null;
+  } else {
+    btn.className = 'cta off';
+    btn.textContent = 'Velg deg selv først';
+    btn.onclick = null;
+  }
+}
+
+function setVoter(id) {
+  voteWhoAmI = id;
+  voteForId = null;
+  renderVoteModal();
+}
+function setVoteFor(id) {
+  voteForId = id;
+  renderVoteModal();
+}
+function confirmVote() {
+  if (voteWhoAmI === null || voteForId === null) return;
+  const voter = players.find(p => p.id === voteWhoAmI);
+  const cand = players.find(p => p.id === voteForId);
+  const isChange = votes[voteWhoAmI] !== undefined;
+  votes[voteWhoAmI] = voteForId;
+  closeVoteModal();
+  renderLeaderboard();
+  toast(isChange
+    ? `🔄 ${voter.name.split(' ')[0]} endret stemme til ${cand.name.split(' ')[0]}!`
+    : `🗳️ ${voter.name.split(' ')[0]} stemte på ${cand.name.split(' ')[0]}!`
+  );
+}
+document.getElementById('voteModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeVoteModal(); });
+
+
+// MARKETS
+function renderMarkets(){
+  const el=document.getElementById('marketList');
+  el.innerHTML='';
+  let tb=0,tk=0;
+  markets.forEach(m=>{
+    const placed=placedBets[m.id];
+    if(placed){tb++;tk+=placed.amount;}
+    const top=m.runners.slice(0,3);
+    const d=document.createElement('div');
+    d.className='market-card'+(placed?' has-bet':'');
+    d.innerHTML=`
+      <div class="mkt-cat">${m.cat}</div>
+      <div class="mkt-q">${m.q}</div>
+      <div class="mkt-runners">
+        ${top.map(r=>`<div class="runner${placed&&placed.runner===r.name?' won':''}">
+          <span class="r-name">${r.name}</span>
+          <span class="r-odds">${r.odds}</span>
+          <span class="r-pct">${r.pct}%</span>
+        </div>`).join('')}
+        ${m.runners.length>3?`<div class="runner" style="display:flex;flex-direction:column;align-items:center;justify-content:center;">
+          <span style="font-family:'Bebas Neue',sans-serif;font-size:1.1rem;color:var(--muted);">+${m.runners.length-3}</span>
+          <span style="font-size:0.6rem;color:var(--muted);">flere</span></div>`:''}
+      </div>
+      <div class="mkt-foot">
+        <span class="mkt-vol">📊 ${m.vol}</span>
+        ${placed?`<span class="mbadge mbadge-placed">✓ ${placed.runner} · ${placed.amount}kr</span>`
+                :`<span class="mbadge mbadge-open">Åpen</span>`}
+      </div>`;
+    d.onclick=()=>openBetModal(m);
+    el.appendChild(d);
+  });
+  document.getElementById('sB').textContent=tb;
+  document.getElementById('sK').textContent=tk>999?(tk/1000).toFixed(1)+'k':tk;
+  document.getElementById('mktCnt').textContent=tb+' av '+markets.length+' plassert';
+}
+renderMarkets();
+
+// BET MODAL
+let activeMkt=null,betSel=null,betAmt=50;
+function openBetModal(m){
+  activeMkt=m; betSel=placedBets[m.id]?.runner||null; betAmt=placedBets[m.id]?.amount||50;
+  document.getElementById('bmCat').textContent=m.cat;
+  document.getElementById('bmQ').textContent=m.q;
+  renderBetBody();
+  document.getElementById('betModal').classList.add('open');
+}
+function closeBetModal(){document.getElementById('betModal').classList.remove('open');}
+function renderBetBody(){
+  const m=activeMkt;
+  document.getElementById('bmRunners').innerHTML=m.runners.map(r=>{
+    const s=betSel===r.name;
+    const pot=betAmt?(betAmt*parseFloat(r.odds)).toFixed(0):'—';
+    return `<div class="mrunner${s?' sel':''}" onclick="selRunner('${r.name.replace(/'/g,"\\'")}')">
+      <div class="mr-info">
+        <div class="mr-name">${r.name}</div>
+        <div class="mr-bar-w"><div class="mr-bar" style="width:${r.pct}%;"></div></div>
+        <div class="mr-pct">${r.pct}% sjanse · vinner ${pot}kr</div>
+      </div>
+      <div class="mr-odds">${r.odds}</div>
+      <div class="mr-chk">${s?'✓':''}</div>
+    </div>`;
+  }).join('');
+  const amts=[20,50,100,200];
+  const custom=!amts.includes(betAmt);
+  document.getElementById('bmAmts').innerHTML=
+    amts.map(a=>`<button class="amt-btn${betAmt===a?' sel':''}" onclick="setAmt(${a})">${a}</button>`).join('')+
+    `<input class="amt-inp" type="number" placeholder="Annet" value="${custom?betAmt:''}" oninput="setAmtC(this.value)" min="1">`;
+  const btn=document.getElementById('bmConfirm');
+  if(betSel){
+    const r=m.runners.find(x=>x.name===betSel);
+    const pot=(betAmt*parseFloat(r.odds)).toFixed(0);
+    btn.className='cta on'; btn.textContent=`💸 ${betSel} @ ${r.odds} · ${betAmt}kr → ${pot}kr`;
+    btn.onclick=confirmBet;
+  } else {
+    btn.className='cta off'; btn.textContent='Velg et alternativ ovenfor'; btn.onclick=null;
+  }
+}
+function selRunner(n){betSel=n;renderBetBody();}
+function setAmt(a){betAmt=a;renderBetBody();}
+function setAmtC(v){const n=parseInt(v);if(n>0)betAmt=n;}
+function confirmBet(){
+  if(!betSel||!activeMkt)return;
+  placedBets[activeMkt.id]={runner:betSel,amount:betAmt};
+  const r=activeMkt.runners.find(x=>x.name===betSel);
+  const pot=(betAmt*parseFloat(r.odds)).toFixed(0);
+  closeBetModal(); renderMarkets();
+  toast(`💸 ${betSel} @ ${r.odds} — ${betAmt}kr inn · ${pot}kr mulig!`);
+}
+document.getElementById('betModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeBetModal();});
+
+// DRINK GRID
+const dg=document.getElementById('drinkGrid');
+drinks.forEach(d=>{
+  const el=document.createElement('div');
+  el.className='drink-card';
+  el.innerHTML=`<span class="d-icon">${d.e}</span><div class="d-name">${d.n}</div><div class="d-price">${d.p} kr</div><div class="d-desc">${d.desc}</div><button class="d-btn" onclick="openDrinkModal(${d.id},event)">Velg mottaker 🍻</button>`;
+  dg.appendChild(el);
+});
+
+// DRINK MODAL
+let activeDrink=null,dFrom=null,dTo=null;
+function openDrinkModal(id,e){
+  e.stopPropagation();
+  activeDrink=drinks[id]; dFrom=null; dTo=null;
+  renderDrinkModal();
+  document.getElementById('drinkModal').classList.add('open');
+}
+function closeDrinkModal(){document.getElementById('drinkModal').classList.remove('open');}
+function ppGrid(sel,fn){
+  return players.map(p=>{
+    const s=sel===p.name;
+    return `<div class="ppill${s?' sel':''}" onclick="${fn}('${p.name.replace(/'/g,"\\'")}')">
+      <div class="pp-av" style="background:${col(p.id)};color:#fff;">${ini(p.name)}</div>
+      <span class="pp-name">${p.name.split(' ')[0]}${p.id===0?' 👑':''}</span>
+      ${s?'<span class="pp-chk">✓</span>':''}
+    </div>`;
+  }).join('');
+}
+function renderDrinkModal(){
+  const d=activeDrink;
+  document.getElementById('dmHd').innerHTML=`
+    <div style="font-size:2.8rem;line-height:1;">${d.e}</div>
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:2px;margin-top:4px;">${d.n}</div>
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:var(--gold);">${d.p} kr</div>
+    <div style="font-size:0.8rem;color:var(--muted);margin-top:3px;">${d.desc}</div>`;
+  document.getElementById('dmFrom').innerHTML=ppGrid(dFrom,'setDF');
+  document.getElementById('dmTo').innerHTML=ppGrid(dTo,'setDT');
+  const btn=document.getElementById('dmConfirm');
+  if(dFrom&&dTo){
+    btn.className='cta on';
+    btn.textContent=`${d.e} Send ${d.n} til ${dTo.split(' ')[0]} fra ${dFrom.split(' ')[0]}!`;
+    btn.onclick=confirmDrink;
+  } else {
+    btn.className='cta off'; btn.textContent='Velg avsender og mottaker'; btn.onclick=null;
+  }
+}
+function setDF(n){dFrom=n;renderDrinkModal();}
+function setDT(n){dTo=n;renderDrinkModal();}
+function confirmDrink(){
+  if(!dFrom||!dTo||!activeDrink)return;
+  sentDrinks.push({drink:activeDrink,from:dFrom,to:dTo});
+  const t=dTo.split(' ')[0],f=dFrom.split(' ')[0];
+  closeDrinkModal(); updateDrinkStats(); renderDrinkLog();
+  toast(`${activeDrink.e} ${activeDrink.n} er på vei til ${t} fra ${f}!`);
+}
+function updateDrinkStats(){
+  document.getElementById('sSent').textContent=sentDrinks.length;
+  document.getElementById('sDkr').textContent=sentDrinks.reduce((s,d)=>s+d.drink.p,0);
+}
+function renderDrinkLog(){
+  const el=document.getElementById('drinkLog');
+  if(!sentDrinks.length){el.innerHTML='';return;}
+  el.innerHTML=`<div style="padding:0 16px 8px;">
+    <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">📋 Bestillingslogg</div>
+    ${sentDrinks.slice().reverse().map(s=>`
+      <div class="log-item">
+        <span style="font-size:1rem;">${s.drink.e}</span>
+        <span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;">${s.drink.n}</span>
+        <span style="color:var(--muted);">fra ${s.from.split(' ')[0]} → ${s.to.split(' ')[0]}</span>
+        <span class="log-kr">${s.drink.p}kr</span>
+      </div>`).join('')}
+  </div>`;
+}
+document.getElementById('drinkModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeDrinkModal();});
+
+// PLAYER MODAL
+function openPlayerModal(p){
+  document.getElementById('pmBody').innerHTML=`
+    <div class="prof-hd">
+      <div class="prof-av" style="background:${col(p.id)};color:#fff;">${ini(p.name)}</div>
+      <div>
+        <div class="prof-name">${p.name.toUpperCase()}</div>
+        <div class="prof-nick">${p.nick}</div>
+        <div class="prof-job">${p.job}</div>
+      </div>
+    </div>
+    <div class="prof-stats">
+      <div class="ps"><div class="ps-v">${p.score}</div><div class="ps-l">Poeng</div></div>
+      <div class="ps"><div class="ps-v">${p.shots}</div><div class="ps-l">Shots</div></div>
+      <div class="ps"><div class="ps-v">${p.drinks}</div><div class="ps-l">Drinks</div></div>
+    </div>
+    <div class="prof-bio">"${p.bio}"</div>
+    <div class="prof-fl">🕵️ Det vi vet om ham</div>
+    ${p.facts.map(f=>`<div class="prof-fact"><span>${f.i}</span><span>${f.t}</span></div>`).join('')}
+    <div style="height:16px;"></div>`;
+  document.getElementById('pmDrink').onclick=()=>{
+    closePlayerModal();
+    activeDrink=drinks[0]; dFrom=null; dTo=p.name;
+    renderDrinkModal();
+    document.getElementById('drinkModal').classList.add('open');
+  };
+  document.getElementById('playerModal').classList.add('open');
+}
+function closePlayerModal(){document.getElementById('playerModal').classList.remove('open');}
+document.getElementById('playerModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closePlayerModal();});
+
+// TOAST
+let tid;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.innerHTML=msg; t.classList.add('show');
+  clearTimeout(tid); tid=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ── CHALLENGES ────────────────────────────────────
+const challenges=[
+  {id:0,icon:"📸",title:"Bilde med Aasmund og en fremmed",desc:"Ta et bilde der Aasmund ser ut som han er på date med noen han aldri har møtt.",pts:50,diff:"Lett"},
+  {id:1,icon:"🎤",title:"Få Aasmund til å synge",desc:"Minst én strofe av en hvilken som helst sang. Publikum velger.",pts:75,diff:"Medium"},
+  {id:2,icon:"🏗️",title:"Stopp arkitektforedraget",desc:"Avbryt Aasmund midt i en setning om romlig komposisjon eller materialkvalitet.",pts:40,diff:"Lett"},
+  {id:3,icon:"🍸",title:"Bestill en negroni til Herman",desc:"Se ansiktsuttrykket. Ta bilde. Bevis kreves.",pts:60,diff:"Medium"},
+  {id:4,icon:"💃",title:"Få Aasmund på dansegulvet",desc:"Minst 30 sekunder. Å vugge litt teller ikke.",pts:80,diff:"Hard"},
+  {id:5,icon:"📞",title:"Ring noen uten kontekst",desc:"En ringer en tilfeldig, sier kun 'Det er Aasmund' og legger på.",pts:90,diff:"Hard"},
+  {id:6,icon:"🤝",title:"Shake hands med bartender som bro",desc:"Får bartender til å svare med et 'respect' eller lignende.",pts:45,diff:"Lett"},
+  {id:7,icon:"🚕",title:"Bestill en Uber dere ikke tar",desc:"Bestill, vent til bilen er 1 minutt unna, avbestill.",pts:35,diff:"Lett"},
+  {id:8,icon:"🦷",title:"Spør August om tannhygiene",desc:"Midt på dansegulvet. Med fullt alvor. Og hør svaret.",pts:55,diff:"Medium"},
+  {id:9,icon:"🏆",title:"Tale fra brudgommen",desc:"Aasmund holder tale om hvem han helst ville hatt med seg på en øde øy.",pts:100,diff:"Episk"},
+];
+const completedChallenges={};
+function renderChallenges(){
+  const el=document.getElementById('challengeList');el.innerHTML='';
+  let done=0,pts=0;
+  challenges.forEach(ch=>{
+    const comp=completedChallenges[ch.id];
+    if(comp){done++;pts+=ch.pts;}
+    const d=document.createElement('div');
+    d.className='challenge-card'+(comp?' done':'');
+    d.innerHTML=`<div class="ch-icon">${comp?'✅':ch.icon}</div>
+      <div class="ch-info">
+        <div class="ch-title">${ch.title}</div>
+        <div class="ch-desc">${ch.desc}</div>
+        <div class="ch-badge ${comp?'ch-done':'ch-open'}">${comp?'✓ '+comp:ch.diff}</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0;">
+        <div style="font-family:Bebas Neue,sans-serif;font-size:1.3rem;color:var(--gold);line-height:1;">${ch.pts}</div>
+        <div style="font-size:0.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">poeng</div>
+      </div>`;
+    if(!comp)d.onclick=()=>openChModal(ch);
+    el.appendChild(d);
+  });
+  document.getElementById('sDone').textContent=done;
+  document.getElementById('sChPts').textContent=pts;
+  document.getElementById('sChLeft').textContent=challenges.length-done;
+}
+renderChallenges();
+
+let activeCh=null,chWho=null;
+function openChModal(ch){
+  activeCh=ch;chWho=null;
+  document.getElementById('chModalBody').innerHTML=`
+    <div style="margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border);">
+      <div style="font-size:2.5rem;margin-bottom:8px;">${ch.icon}</div>
+      <div style="font-family:Bebas Neue,sans-serif;font-size:1.6rem;letter-spacing:1px;">${ch.title}</div>
+      <div style="font-size:0.85rem;color:var(--muted);margin-top:6px;line-height:1.5;">${ch.desc}</div>
+      <div style="font-family:Bebas Neue,sans-serif;font-size:1.8rem;color:var(--gold);margin-top:8px;">${ch.pts} POENG</div>
+    </div>`;
+  renderChWho();
+  document.getElementById('chModal').classList.add('open');
+}
+function closeChModal(){document.getElementById('chModal').classList.remove('open');}
+function renderChWho(){
+  document.getElementById('chWho').innerHTML=players.map(p=>{
+    const s=chWho===p.id;
+    return `<div class="ppill${s?' sel':''}" onclick="setChWho(${p.id})">
+      <div class="pp-av" style="background:${col(p.id)};color:#fff;">${ini(p.name)}</div>
+      <span class="pp-name">${p.name.split(' ')[0]}</span>${s?'<span class="pp-chk">✓</span>':''}
+    </div>`;
+  }).join('');
+  const btn=document.getElementById('chConfirm');
+  if(chWho!==null){
+    const p=players.find(x=>x.id===chWho);
+    btn.className='cta on';btn.textContent='✅ Bekreft — '+p.name.split(' ')[0]+' fullførte!';btn.onclick=confirmCh;
+  }else{btn.className='cta off';btn.textContent='Velg hvem';btn.onclick=null;}
+}
+function setChWho(id){chWho=id;renderChWho();}
+function confirmCh(){
+  if(chWho===null||!activeCh)return;
+  const p=players.find(x=>x.id===chWho);
+  completedChallenges[activeCh.id]=p.name.split(' ')[0];
+  closeChModal();renderChallenges();
+  addFeedEvent(activeCh.icon,'<strong>'+p.name.split(' ')[0]+'</strong> fullførte <em>'+activeCh.title+'</em> — '+activeCh.pts+' poeng! 🎉');
+  toast('🎉 '+p.name.split(' ')[0]+' fikk '+activeCh.pts+' poeng!');
+}
+document.getElementById('chModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeChModal();});
+
+// ── LIVE FEED ─────────────────────────────────────
+const feedEvents=[];
+const now=()=>{const d=new Date();return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');};
+function addFeedEvent(icon,html){
+  feedEvents.unshift({icon,html,time:now()});
+  document.getElementById('sEvents').textContent=feedEvents.length;
+  renderFeed();
+  // Update ticker
+  const ti=document.getElementById('tickerInner');
+  if(ti){const msg=html.replace(/<[^>]+>/g,'');const cur=ti.textContent;ti.textContent=msg+' 🔥 '+cur;}
+}
+function renderFeed(){
+  const el=document.getElementById('feedList');if(!el)return;
+  el.innerHTML=feedEvents.slice(0,20).map(e=>`
+    <div class="feed-item">
+      <div class="feed-icon">${e.icon}</div>
+      <div class="feed-body">
+        <div class="feed-txt">${e.html}</div>
+        <div class="feed-time">${e.time}</div>
+      </div>
+    </div>`).join('');
+}
+// Seed events
+setTimeout(()=>{
+  addFeedEvent('🔥',"<strong>Regine's er åpen!</strong> Live hendelser streames her 🍸");
+  addFeedEvent('👑','<strong>Aasmund Vinje</strong> er offisielt i gang med utdrikningslaget');
+  addFeedEvent('💸','Markedene er åpne — hvem blir fullest, legger seg først, lengst på strippeklubb?');
+},200);
+
+
+
+// ── PROOF WALL ────────────────────────────────────
+const proofs=[];
+const proofEmojis=["🍺","😂","🥴","💃","🎉","🔥","😭","🤘","👑","🍸","😱","🤡","💀","🫡"];
+function renderProofGrid(){
+  const grid=document.getElementById('proofGrid');if(!grid)return;
+  grid.innerHTML='';
+  proofs.slice().reverse().forEach(p=>{
+    const card=document.createElement('div');card.className='proof-card';
+    card.innerHTML=`<div class="proof-img">${p.emoji}</div>
+      <div class="proof-body">
+        <div class="proof-name">${p.who}</div>
+        <div class="proof-cap">${p.caption||'Ingen tekst'}</div>
+        <div class="proof-time">${p.time}</div>
+      </div>`;
+    grid.appendChild(card);
+  });
+  const add=document.createElement('div');add.className='proof-add';
+  add.innerHTML='<span style="font-size:2rem;">📸</span><span style="font-family:\'Barlow Condensed\',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);">Legg til bevis</span>';
+  add.onclick=openProofModal;grid.appendChild(add);
+  document.getElementById('sProofs').textContent=proofs.length;
+  document.getElementById('sProofLast').textContent=proofs.length>0?proofs[proofs.length-1].who.split(' ')[0]:'—';
+}
+renderProofGrid();
+
+let proofWho=null,proofEmoji='🍺';
+function openProofModal(){proofWho=null;proofEmoji='🍺';document.getElementById('proofCapInput').value='';renderProofModal();document.getElementById('proofModal').classList.add('open');}
+function closeProofModal(){document.getElementById('proofModal').classList.remove('open');}
+function renderProofModal(){
+  document.getElementById('proofWho').innerHTML=players.map(p=>{
+    const s=proofWho===p.id;
+    return `<div class="ppill${s?' sel':''}" onclick="setPW(${p.id})">
+      <div class="pp-av" style="background:${col(p.id)};color:#fff;">${ini(p.name)}</div>
+      <span class="pp-name">${p.name.split(' ')[0]}</span>${s?'<span class="pp-chk">✓</span>':''}
+    </div>`;
+  }).join('');
+  document.getElementById('proofEmojiPicker').innerHTML=proofEmojis.map(e=>`
+    <div onclick="setPE('${e}')" style="width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;cursor:pointer;border:2px solid ${proofEmoji===e?'var(--gold)':'var(--border2)'};background:${proofEmoji===e?'var(--gold-dim)':'var(--card2)'};transition:all 0.15s;">${e}</div>`).join('');
+  const btn=document.getElementById('proofConfirm');
+  if(proofWho!==null){btn.className='cta on';btn.textContent='📸 Legg til bevis';btn.onclick=confirmProof;}
+  else{btn.className='cta off';btn.textContent='Velg hvem du er';btn.onclick=null;}
+}
+function setPW(id){proofWho=id;renderProofModal();}
+function setPE(e){proofEmoji=e;renderProofModal();}
+function confirmProof(){
+  if(proofWho===null)return;
+  const p=players.find(x=>x.id===proofWho);
+  const cap=document.getElementById('proofCapInput').value.trim();
+  proofs.push({who:p.name,emoji:proofEmoji,caption:cap,time:now()});
+  closeProofModal();renderProofGrid();
+  addFeedEvent('📸','<strong>'+p.name.split(' ')[0]+'</strong> la til et bevis '+proofEmoji+(cap?' — "'+cap+'"':''));
+  toast('📸 Bevis lagt til av '+p.name.split(' ')[0]+'!');
+}
+document.getElementById('proofModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeProofModal();});
+
+// ── SPIN THE WHEEL ────────────────────────────────
+// Tasks organised by category
+const spinCategories = {
+  '🍺 Drikke': [
+    'tar ett shot NÅ',
+    'kjøper en runde til ALLE',
+    'drikker to slurker uten å sette ned glasset',
+    'bytter drink med personen til høyre',
+    'bestemmer hva NESTE person som spinner må drikke',
+    'tar et bong-kast mens gjengen teller',
+    'kjøper Aasmund en Negroni',
+    'tar en blindtest — bartender velger drikken',
+  ],
+  '💪 Fysisk': [
+    'gjør 10 push-ups på baren nå',
+    'danser alene i 30 sekunder — ingen hjelp',
+    'gjør 5 burpees på dansegulvet',
+    'holder planken til noen sier stopp',
+    'løper en runde rundt lokalet',
+    'gjør 10 knebøy mens alle ser på',
+    'holder pusten så lenge som mulig — tap = shot',
+  ],
+  '😬 Sosialt': [
+    'ringer en tilfeldig kontakt og sier bare «Hei det er Aasmund» og legger på',
+    'sender en melding til eks — emnet er valgfritt',
+    'spør en fremmed om de vil ta en selfie med gjengen',
+    'avslører sin største hemmelighet',
+    'bytter plass med en fremmed ved baren i 5 minutter',
+    'starter en samtale med barpersonalet om arkitektur',
+    'forteller en vits for alle på baren — de MÅ le',
+    'roper «GRATULERER MED DAGEN» til en tilfeldig person',
+  ],
+  '🎤 Prestasjon': [
+    'holder en 1-minutts tale om hvorfor Aasmund er bedre enn alle andre',
+    'synger refrenget av en tilfeldig sang a cappella',
+    'imiterer en kjendis i 30 sekunder — gjengen gjetter',
+    'forteller en vits for alle — publikum vurderer med tommel opp/ned',
+    'gjør en stand-up-rutine på 45 sekunder om kvelden',
+    'synger «Hurra for deg» til Aasmund med fullt alvor',
+  ],
+  '🔄 Sosiale regler': [
+    'bytter telefon med naboen i 2 minutter',
+    'neste drink er på vedkommende — ingen unntak',
+    'må snakke med aksent resten av timen',
+    'kan ikke bruke fornavn på noen i 15 minutter',
+    'er offisielt «bassen» — bestemmer neste sang',
+    'må si «Ja sjef» til alt gjengen ber om i 10 minutter',
+    'gir komplimeneter til alle i gjengen — én per person',
+  ],
+};
+
+const catKeys = Object.keys(spinCategories);
+let activeCats = new Set(catKeys); // all on by default
+let wheelMode = 'both'; // 'person', 'task', 'both'
+let spinCount = 0, isSpinning = false, currentAngle = 0, taskAngle = 0;
+let wCtx = null; // lazy init
+
+// Render category filter buttons
+function renderCatFilters() {
+  const el = document.getElementById('catFilters');
+  if (!el) return;
+  el.innerHTML = catKeys.map(cat => {
+    const on = activeCats.has(cat);
+    return `<button onclick="toggleCat('${cat.replace(/'/g,"\\'")}') "
+      style="font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:0.5px;
+      padding:6px 10px;border-radius:20px;border:1.5px solid ${on ? 'var(--gold)' : 'var(--border2)'};
+      background:${on ? 'var(--gold-dim)' : 'var(--card2)'};color:${on ? 'var(--gold)' : 'var(--muted)'};
+      cursor:pointer;transition:all 0.15s;">${cat}</button>`;
+  }).join('');
+}
+renderCatFilters();
+
+function toggleCat(cat) {
+  if (activeCats.has(cat)) {
+    if (activeCats.size > 1) activeCats.delete(cat);
+  } else {
+    activeCats.add(cat);
+  }
+  renderCatFilters();
+}
+
+function setWheelMode(mode) {
+  wheelMode = mode;
+  ['person','task','both'].forEach(m => {
+    const btn = document.getElementById('mode' + m.charAt(0).toUpperCase() + m.slice(1) + 'Btn');
+    if (!btn) return;
+    const active = m === mode;
+    btn.style.border = active ? '1.5px solid var(--gold)' : '1.5px solid var(--border2)';
+    btn.style.background = active ? 'var(--gold-dim)' : 'var(--card2)';
+    btn.style.color = active ? 'var(--gold)' : 'var(--muted)';
+  });
+  initWheel();
+  drawWheel(currentAngle);
+}
+
+function getWheelSegments() {
+  if (wheelMode === 'person') return { names: players.map(p => p.name.split(' ')[0]), colors: players.map(p => col(p.id)) };
+  if (wheelMode === 'task') {
+    const tasks = [];
+    const taskColors = ['#E63946','#457B9D','#2DC653','#E67E22','#9B59B6'];
+    activeCats.forEach((cat, i) => {
+      spinCategories[cat].forEach(t => tasks.push({ name: t.length > 18 ? t.slice(0,17)+'…' : t, full: t, cat, color: taskColors[catKeys.indexOf(cat) % taskColors.length] }));
+    });
+    return { names: tasks.map(t => t.name), colors: tasks.map(t => t.color), full: tasks.map(t => t.full), cats: tasks.map(t => t.cat) };
+  }
+  // both: show person wheel only, pick task randomly after
+  return { names: players.map(p => p.name.split(' ')[0]), colors: players.map(p => col(p.id)) };
+}
+
+function initWheel() {
+  const canvas = document.getElementById('wheelCanvas');
+  if (!canvas) return;
+  if (!wCtx) wCtx = canvas.getContext('2d');
+}
+
+function drawWheel(angle) {
+  initWheel();
+  if (!wCtx) return;
+  const segs = getWheelSegments();
+  const n = segs.names.length;
+  if (n === 0) return;
+  const arc = (2 * Math.PI) / n;
+  const cx = 150, cy = 150, r = 140;
+  wCtx.clearRect(0, 0, 300, 300);
+  for (let i = 0; i < n; i++) {
+    const start = angle + i * arc - Math.PI / 2;
+    const end = start + arc;
+    wCtx.beginPath(); wCtx.moveTo(cx, cy);
+    wCtx.arc(cx, cy, r, start, end); wCtx.closePath();
+    wCtx.fillStyle = segs.colors[i]; wCtx.fill();
+    wCtx.strokeStyle = 'rgba(0,0,0,0.25)'; wCtx.lineWidth = 1.5; wCtx.stroke();
+    // Label
+    wCtx.save(); wCtx.translate(cx, cy); wCtx.rotate(start + arc / 2);
+    wCtx.textAlign = 'right';
+    wCtx.fillStyle = 'rgba(255,255,255,0.95)';
+    const fontSize = n > 10 ? 10 : 11;
+    wCtx.font = `bold ${fontSize}px "Barlow Condensed", sans-serif`;
+    const label = segs.names[i];
+    wCtx.fillText(label, r - 6, 4); wCtx.restore();
+  }
+  // Center dot
+  wCtx.beginPath(); wCtx.arc(cx, cy, 18, 0, 2 * Math.PI);
+  wCtx.fillStyle = '#080C10'; wCtx.fill();
+  wCtx.strokeStyle = '#F0B429'; wCtx.lineWidth = 2.5; wCtx.stroke();
+}
+
+// Draw initial wheel when tab becomes visible
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (btn.textContent.includes('Spin') || btn.onclick && btn.onclick.toString().includes('spin')) {
+      setTimeout(() => { initWheel(); drawWheel(currentAngle); }, 50);
+    }
+  });
+});
+// Also draw when the spin tab button is clicked
+document.querySelector('[onclick*="showTab(\'spin\'"]') && document.querySelector('[onclick*="showTab(\'spin\'"]').addEventListener('click', () => {
+  setTimeout(() => { initWheel(); drawWheel(currentAngle); }, 60);
+});
+
+function getRandomTask() {
+  const allTasks = [];
+  activeCats.forEach(cat => spinCategories[cat].forEach(t => allTasks.push({ task: t, cat })));
+  if (allTasks.length === 0) return { task: 'tar ett shot', cat: '🍺 Drikke' };
+  return allTasks[Math.floor(Math.random() * allTasks.length)];
+}
+
+function spinWheel() {
+  if (isSpinning) return;
+  initWheel();
+  if (!wCtx) { toast('⚠️ Hjulet er ikke klart ennå — prøv igjen!'); return; }
+
+  isSpinning = true;
+  const btn = document.getElementById('spinBtn');
+  btn.textContent = '🌀 SNURRER...';
+  btn.style.background = '#1a2330';
+  btn.style.color = 'var(--muted)';
+  document.getElementById('spinResult').innerHTML =
+    '<div style="font-family:\'Barlow Condensed\',sans-serif;font-size:0.9rem;letter-spacing:1px;color:var(--muted);">Snurrer...</div>';
+
+  const segs = getWheelSegments();
+  const n = segs.names.length;
+  const arc = (2 * Math.PI) / n;
+  const extraSpins = 6 + Math.floor(Math.random() * 4); // 6-9 full spins
+  const landingSegment = Math.floor(Math.random() * n);
+  // Calculate angle that lands pointer on chosen segment
+  const targetAngle = (2 * Math.PI * extraSpins) + (landingSegment * arc) + (arc / 2) + (Math.random() * arc * 0.6 - arc * 0.3);
+  const totalSpin = targetAngle;
+  const duration = 4000 + Math.random() * 1000;
+  const startTime = performance.now();
+  const startA = currentAngle;
+
+  function animate(ts) {
+    const elapsed = ts - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const ease = 1 - Math.pow(1 - progress, 4);
+    currentAngle = startA + totalSpin * ease;
+    drawWheel(currentAngle);
+    if (progress < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      currentAngle = currentAngle % (2 * Math.PI);
+      spinCount++;
+      document.getElementById('sSpins').textContent = spinCount;
+
+      let resultHTML = '';
+      if (wheelMode === 'person' || wheelMode === 'both') {
+        const norm = ((-(currentAngle - Math.PI / 2)) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+        const idx = Math.floor(norm / arc) % n;
+        const winner = players[idx];
+
+        if (wheelMode === 'both') {
+          const { task, cat } = getRandomTask();
+          resultHTML =
+            '<div style="font-family:\'Barlow Condensed\',sans-serif;font-size:0.62rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">🎯 Hjulet dømmer</div>' +
+            '<div style="font-family:\'Bebas Neue\',sans-serif;font-size:2.2rem;color:var(--gold);letter-spacing:2px;line-height:1;">' + winner.name.split(' ')[0].toUpperCase() + '</div>' +
+            '<div style="font-size:0.75rem;color:var(--muted);margin:4px 0 8px;">' + winner.nick + '</div>' +
+            '<div style="background:var(--card2);border:1.5px solid var(--border2);border-radius:10px;padding:12px 14px;margin:0 8px;">' +
+            '<div style="font-family:\'Barlow Condensed\',sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:4px;">' + cat + '</div>' +
+            '<div style="font-size:0.95rem;line-height:1.5;font-weight:600;">' + task + '</div>' +
+            '</div>';
+          addFeedEvent('🎡', '<strong>' + winner.name.split(' ')[0] + '</strong> ' + task);
+          toast('🎡 ' + winner.name.split(' ')[0] + ': ' + task.slice(0, 40) + (task.length > 40 ? '…' : ''));
+        } else {
+          resultHTML =
+            '<div style="font-family:\'Barlow Condensed\',sans-serif;font-size:0.62rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">Hjulet valgte</div>' +
+            '<div style="font-family:\'Bebas Neue\',sans-serif;font-size:2.5rem;color:var(--gold);letter-spacing:2px;">' + winner.name.split(' ')[0].toUpperCase() + '</div>' +
+            '<div style="font-size:0.8rem;color:var(--muted);">' + winner.nick + '</div>';
+          addFeedEvent('🎡', 'Hjulet valgte <strong>' + winner.name.split(' ')[0] + '</strong>');
+          toast('🎡 Hjulet valgte ' + winner.name.split(' ')[0] + '!');
+        }
+      } else {
+        // task-only mode
+        const norm = ((-(currentAngle - Math.PI / 2)) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+        const idx = Math.floor(norm / arc) % n;
+        const taskFull = segs.full ? segs.full[idx] : segs.names[idx];
+        const taskCat = segs.cats ? segs.cats[idx] : '';
+        resultHTML =
+          '<div style="font-family:\'Barlow Condensed\',sans-serif;font-size:0.62rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">Oppgaven er</div>' +
+          '<div style="background:var(--card2);border:1.5px solid var(--gold);border-radius:10px;padding:14px;margin:0 8px;">' +
+          '<div style="font-family:\'Barlow Condensed\',sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:6px;">' + taskCat + '</div>' +
+          '<div style="font-size:1rem;font-weight:600;line-height:1.5;">' + taskFull + '</div>' +
+          '</div>';
+        addFeedEvent('🎯', 'Oppgave: <em>' + taskFull.slice(0, 60) + '</em>');
+        toast('🎯 ' + taskFull.slice(0, 50));
+      }
+
+      document.getElementById('spinResult').innerHTML = resultHTML;
+      isSpinning = false;
+      btn.textContent = '🎡 SNURR IGJEN';
+      btn.style.background = 'var(--gold)';
+      btn.style.color = '#000';
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+// Wheel init handled in showTab
+</script>
+
+<!-- CHALLENGE MODAL -->
+
+<div class="modal-overlay" id="chModal">
+  <div class="modal-sheet"><div class="modal-handle"></div>
+    <div class="mbody">
+      <div id="chModalBody"></div>
+      <div style="font-family:Barlow Condensed,sans-serif;font-size:0.62rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Hvem fullførte?</div>
+      <div class="ppgrid" id="chWho"></div>
+      <button class="cta off" id="chConfirm">Velg hvem</button>
+      <button class="cta-cls" onclick="closeChModal()">Avbryt</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROOF MODAL -->
+
+<div class="modal-overlay" id="proofModal">
+  <div class="modal-sheet"><div class="modal-handle"></div>
+    <div class="mbody">
+      <div style="margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border);">
+        <div style="font-family:Barlow Condensed,sans-serif;font-size:0.62rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:4px;">📸 Legg til bevis</div>
+        <div style="font-family:Bebas Neue,sans-serif;font-size:1.7rem;letter-spacing:1px;line-height:1.1;">DOKUMENTER KVELDEN</div>
+      </div>
+      <div style="font-family:Barlow Condensed,sans-serif;font-size:0.62rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Hvem er du?</div>
+      <div class="ppgrid" id="proofWho"></div>
+      <div style="font-family:Barlow Condensed,sans-serif;font-size:0.62rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Velg emoji for øyeblikket:</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;" id="proofEmojiPicker"></div>
+      <div style="font-family:Barlow Condensed,sans-serif;font-size:0.62rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Bildetekst (valgfritt):</div>
+      <input id="proofCapInput" type="text" placeholder="Hva skjedde?" maxlength="60"
+        style="width:100%;background:var(--card2);border:1.5px solid var(--border2);border-radius:9px;padding:12px 14px;color:var(--text);font-family:Barlow,sans-serif;font-size:0.9rem;margin-bottom:16px;box-sizing:border-box;">
+      <button class="cta off" id="proofConfirm">Velg hvem du er</button>
+      <button class="cta-cls" onclick="closeProofModal()">Avbryt</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
